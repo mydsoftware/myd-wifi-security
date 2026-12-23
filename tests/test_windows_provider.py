@@ -66,7 +66,8 @@ def test_shared_report_schema_declares_both_report_types():
 
     schema_path = Path(__file__).parents[1] / "schemas" / "report.schema.json"
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
-    assert len(schema["oneOf"]) == 2
+    assert len(schema["oneOf"]) == 3
+    assert schema["$defs"]["currentAuditReport"]["properties"]["schema_version"]["const"] == "1.3"
     assert schema["$defs"]["passiveScanReport"]["properties"]["schema_version"]["const"] == "1.1"
     assert schema["$defs"]["connectionReport"]["properties"]["schema_version"]["const"] == "1.2"
 
@@ -128,3 +129,28 @@ def test_german_windows_connection_labels_are_supported():
     assert info.negotiated_security == "WPA2-Personal / CCMP"
     assert info.channel == 11
     assert info.signal_percent == 81
+
+
+
+def test_provider_dispatch_supports_android_termux(monkeypatch):
+    import sys
+    from myd_wifi import providers
+    from myd_wifi.providers.termux import TermuxProvider
+
+    monkeypatch.setattr(sys, "platform", "android")
+    monkeypatch.setenv("TERMUX_VERSION", "0.118.3")
+    monkeypatch.delenv("PREFIX", raising=False)
+    monkeypatch.delenv("TERMUX__PREFIX", raising=False)
+
+    assert isinstance(providers.get_provider(), TermuxProvider)
+
+
+def test_provider_dispatch_supports_termux_linux_platform(monkeypatch):
+    import sys
+    from myd_wifi import providers
+    from myd_wifi.providers.termux import TermuxProvider
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setenv("PREFIX", "/data/data/com.termux/files/usr")
+
+    assert isinstance(providers.get_provider(), TermuxProvider)
