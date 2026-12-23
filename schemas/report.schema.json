@@ -77,6 +77,7 @@
             "negotiated_security": { "type": ["string", "null"] },
             "negotiated_security_status": { "type": "string" },
             "provider": { "type": "string" },
+            "interface_name": { "type": ["string", "null"] },
             "authentication": { "type": ["string", "null"] },
             "cipher": { "type": ["string", "null"] },
             "channel": { "type": ["integer", "null"] },
