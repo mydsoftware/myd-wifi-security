@@ -98,7 +98,7 @@ def test_german_windows_scan_labels_are_supported():
     output = """
 SSID 1 : Buero
     Authentifizierung : WPA2-Personal
-    Verschluesselung : CCMP
+    Verschlüsselung : CCMP
     BSSID 1 : 10:20:30:40:50:60
          Signal : 78%
          Kanal : 11
@@ -117,11 +117,11 @@ def test_german_windows_connection_labels_are_supported():
     SSID : Buero
     BSSID : 10:20:30:40:50:60
     Authentifizierung : WPA2-Personal
-    Verschluesselung : CCMP
+    Verschlüsselung : CCMP
     Kanal : 11
     Signal : 81%
     Empfangsrate (Mbit/s) : 144
-    Uebertragungsrate (Mbit/s) : 72
+    Übertragungsrate (Mbit/s) : 72
 """
     info = parse_interface_output(output)
     assert info.ssid == "Buero"
