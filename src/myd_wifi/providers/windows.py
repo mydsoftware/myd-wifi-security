@@ -114,6 +114,7 @@ def parse_scan_output(output: str) -> list[Network]:
 def parse_interface_output(output: str) -> ConnectionInfo:
     fields: dict[str, str] = {}
     aliases = {
+        "name": ("Name",),
         "state": ("State",),
         "ssid": ("SSID",),
         "bssid": ("BSSID",),
@@ -163,7 +164,40 @@ def parse_interface_output(output: str) -> ConnectionInfo:
         cipher=cipher if connected else None,
         channel=int(fields["channel"]) if connected and fields.get("channel", "").isdigit() else None,
         signal_percent=int(signal_match.group(1)) if connected and signal_match else None,
+        interface_name=fields.get("name"),
     )
+
+
+def _get_ipv4_address(interface_name: str, timeout: int) -> str | None:
+    """Read the active interface IPv4 address using invariant PowerShell cmdlets."""
+    safe_name = interface_name.replace("'", "''")
+    script = (
+        "$ErrorActionPreference='Stop'; "
+        f"$adapter=Get-NetAdapter -Name '{safe_name}' -ErrorAction Stop | Select-Object -First 1; "
+        "if ($null -ne $adapter) { "
+        "$address=Get-NetIPAddress -InterfaceIndex $adapter.ifIndex -AddressFamily IPv4 "
+        "-AddressState Preferred -ErrorAction SilentlyContinue | "
+        "Where-Object { $_.IPAddress -notlike '169.254.*' } | "
+        "Select-Object -First 1 -ExpandProperty IPAddress; "
+        "if ($address) { Write-Output $address } }"
+    )
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=timeout, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    for line in result.stdout.splitlines():
+        candidate = line.strip()
+        if re.fullmatch(r"(?:\\d{1,3}\\.){3}\\d{1,3}", candidate):
+            octets = [int(part) for part in candidate.split(".")]
+            if all(0 <= part <= 255 for part in octets):
+                return candidate
+    return None
 
 
 class WindowsProvider:
@@ -179,6 +213,9 @@ class WindowsProvider:
     def get_connection_info(self, timeout: int = 15) -> ConnectionInfo:
         try:
             output = _run_netsh(["wlan", "show", "interfaces"], timeout)
-            return parse_interface_output(output)
+            info = parse_interface_output(output)
+            if info.interface_name and info.ssid:
+                info.ip = _get_ipv4_address(info.interface_name, timeout)
+            return info
         except RuntimeError as exc:
             raise ConnectionInfoError(str(exc)) from exc
