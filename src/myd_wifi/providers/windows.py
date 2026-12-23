@@ -78,11 +78,11 @@ def parse_scan_output(output: str) -> list[Network]:
             encryption = ""
             continue
 
-        value = _field(line, ("Authentication",))
+        value = _field(line, ("Authentication", "Authentifizierung"))
         if value is not None:
             authentication = value
             continue
-        value = _field(line, ("Encryption",))
+        value = _field(line, ("Encryption", "Verschlüsselung"))
         if value is not None:
             encryption = value
             continue
@@ -92,7 +92,7 @@ def parse_scan_output(output: str) -> list[Network]:
             flush()
             current_bssid = value
             continue
-        value = _field(line, ("Channel",))
+        value = _field(line, ("Channel", "Kanal"))
         if value is not None:
             try:
                 channel = int(value)
@@ -115,15 +115,15 @@ def parse_interface_output(output: str) -> ConnectionInfo:
     fields: dict[str, str] = {}
     aliases = {
         "name": ("Name",),
-        "state": ("State",),
+        "state": ("State", "Status"),
         "ssid": ("SSID",),
         "bssid": ("BSSID",),
-        "authentication": ("Authentication",),
-        "cipher": ("Cipher",),
-        "channel": ("Channel",),
+        "authentication": ("Authentication", "Authentifizierung"),
+        "cipher": ("Cipher", "Verschlüsselung"),
+        "channel": ("Channel", "Kanal"),
         "signal": ("Signal",),
-        "receive": ("Receive rate (Mbps)",),
-        "transmit": ("Transmit rate (Mbps)",),
+        "receive": ("Receive rate (Mbps)", "Empfangsrate (Mbit/s)"),
+        "transmit": ("Transmit rate (Mbps)", "Übertragungsrate (Mbit/s)"),
     }
     for line in output.splitlines():
         for key, names in aliases.items():
@@ -133,7 +133,7 @@ def parse_interface_output(output: str) -> ConnectionInfo:
                 break
 
     state = fields.get("state", "")
-    connected = state.casefold() == "connected"
+    connected = state.casefold() in {"connected", "verbunden"}
     ssid = fields.get("ssid") if connected else None
     bssid = fields.get("bssid") if connected else None
     auth = fields.get("authentication")
