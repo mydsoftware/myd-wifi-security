@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .connection import ConnectionInfo
+from .audit import CurrentAudit
 from .models import Network
 
 
@@ -59,6 +60,36 @@ def build_connection_report(info: ConnectionInfo) -> dict[str, Any]:
         ],
     }
 
+
+
+def build_current_audit_report(result: CurrentAudit) -> dict[str, Any]:
+    matched = result.matched_network
+    negotiated = result.connection.get("negotiated_security")
+    return {
+        "schema_version": "1.3",
+        "project": "MYD WiFi Security Auditor",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "assessment_type": "current_connection_passive_scan_correlation",
+        "match_status": result.match_status,
+        "match_method": result.match_method,
+        "scan_networks_count": result.scan_networks_count,
+        "connection": result.connection,
+        "matched_network": matched,
+        "security_evidence": {
+            "advertised_security": matched.get("advertised_security") if matched else None,
+            "negotiated_security": negotiated,
+            "negotiated_status": result.connection.get("negotiated_security_status"),
+            "note_fa": "قابلیت‌های امنیتی از اسکن Access Point آمده‌اند؛ negotiated_security فقط از Provider اتصال و در صورت ارائه معتبر ثبت می‌شود.",
+        },
+        "limitations_fa": [
+            "تطبیق فقط با برابری دقیق BSSID انجام می‌شود؛ SSID و قدرت سیگنال برای حدس شبکه استفاده نمی‌شوند.",
+            "not_found_in_scan به معنی ناامن بودن شبکه یا قطع اتصال نیست؛ ممکن است AP در اسکن فعلی دیده نشده باشد.",
+            "advertised_security قابلیت‌های اعلام‌شده Access Point است و نوع امنیت مذاکره‌شده اتصال را اثبات نمی‌کند.",
+            "در Android/Termux، negotiated_security از طریق Termux:API فعلی ارائه نمی‌شود.",
+            "هیچ تلاش اتصال، احراز هویت، تغییر تنظیمات یا آزمون تهاجمی انجام نمی‌شود.",
+            "گزارش ممکن است شامل SSID، BSSID و IP محلی باشد؛ پیش از اشتراک‌گذاری آن‌ها را ناشناس‌سازی کنید.",
+        ],
+    }
 
 def save_json(report: dict[str, Any], path: str | Path) -> Path:
     destination = Path(path).expanduser()
