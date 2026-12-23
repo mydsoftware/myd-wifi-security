@@ -13,7 +13,7 @@ def analyze_network(network: Network) -> Network:
         tokens.append("WPA3")
     if "WPA2" in caps or "RSN" in caps:
         tokens.append("WPA2")
-    if "WPA-" in caps and "WPA2" not in caps and "RSN" not in caps:
+    if "WPA-" in caps:
         tokens.append("WPA")
     if "OWE" in caps:
         tokens.append("OWE")
