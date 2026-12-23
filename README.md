@@ -9,7 +9,7 @@
 - شناسایی شبکه‌های قابل مشاهده با `Termux:API`
 - نمایش SSID، BSSID، فرکانس، کانال، RSSI و قابلیت‌های اعلام‌شده
 - تحلیل محافظه‌کارانه WPA/WPA2/WPA3، cipherها و نشانگر WPS
-- تفکیک «شاهد مشاهده‌شده» از «آسیب‌پذیری تأییدشده»
+- تفکیک صریح قابلیت‌های اعلام‌شده از امنیت مذاکره‌شده اتصال
 - خروجی JSON محلی با زمان ثبت و محدودیت‌های تحلیل
 - اجرای تست‌های خودکار روی Python
 
@@ -60,6 +60,16 @@ myd-wifi analyze reports/scan.json
 
 اسکن شبکه‌های اطراف ممکن است تحت محدودیت نرخ اسکن Android باشد. ابزار در صورت نبود Termux:API یا رد شدن مجوز، خطای روشن و قابل تشخیص ارائه می‌کند.
 
+## مدل شواهد امنیتی
+
+نسخه 1.1 گزارش سه مفهوم را جدا نگه می‌دارد:
+
+- `advertised_security`: پروتکل‌ها و cipherهایی که از capabilities نتیجه اسکن استخراج شده‌اند.
+- `negotiated_security`: امنیت مذاکره‌شده برای یک اتصال مشخص؛ در اسکن غیرفعال شبکه‌های اطراف در دسترس نیست و مقدار آن `null` است.
+- `security`: نام قدیمی فیلد `advertised_security` که برای سازگاری با مصرف‌کنندگان گزارش‌های نسخه 1.0 حفظ شده است.
+
+در خروجی CLI نیز `Advertised` و `Negotiated` جداگانه نمایش داده می‌شوند. مقدار «نامشخص» برای Negotiated به معنی ناامن بودن شبکه نیست؛ فقط داده لازم برای تعیین آن در اختیار اسکن غیرفعال نیست.
+
 ## تفسیر نتایج
 
 - وجود `WPS` در capabilities فقط نشانگر اعلام‌شده در Beacon/Scan Result است؛ اثبات آسیب‌پذیری WPS نیست.
@@ -77,6 +87,7 @@ myd-wifi analyze reports/scan.json
 ```bash
 python -m pip install -e ".[dev]"
 pytest -q
+python -m compileall -q src
 ```
 
 ## ساختار
@@ -86,10 +97,10 @@ src/myd_wifi/
   __init__.py
   __main__.py
   cli.py
-  scanner.py
   analyzer.py
   models.py
   reporting.py
+  scanner.py
 tests/
 .github/workflows/ci.yml
 ```
