@@ -10,14 +10,21 @@ from .models import Network
 
 def build_report(networks: list[Network]) -> dict[str, Any]:
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "project": "MYD WiFi Security Auditor",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "assessment_type": "passive_advertisement_analysis",
         "networks_count": len(networks),
+        "security_evidence": {
+            "advertised": "Derived from access-point scan capabilities.",
+            "negotiated": None,
+            "negotiated_status": "not_available_from_passive_scan",
+        },
         "networks": [network.to_dict() for network in networks],
         "limitations_fa": [
-            "اطلاعات امنیتی از capabilities اعلام‌شده در نتیجه اسکن استخراج شده‌اند.",
+            "فیلد advertised_security فقط قابلیت‌های اعلام‌شده در نتیجه اسکن را نشان می‌دهد.",
+            "فیلد negotiated_security در اسکن غیرفعال شبکه‌های اطراف قابل تعیین نیست و خالی می‌ماند.",
+            "فیلد security برای سازگاری با گزارش‌های نسخه 1.0 حفظ شده و معادل advertised_security است.",
             "این اطلاعات وضعیت مذاکره‌شده اتصال یا آسیب‌پذیری قطعی را اثبات نمی‌کنند.",
             "نشانگر WPS به‌تنهایی اثبات آسیب‌پذیری WPS نیست.",
             "اسکن غیرفعال انجام شده و هیچ تلاش احراز هویت یا اتصال صورت نگرفته است.",
