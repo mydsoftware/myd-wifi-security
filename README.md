@@ -11,6 +11,7 @@
 - تحلیل محافظه‌کارانه WPA/WPA2/WPA3، cipherها و نشانگر WPS
 - تفکیک قابلیت‌های اعلام‌شده از اطلاعات اتصال فعلی
 - خواندن اطلاعات اتصال فعلی و نوع امنیت مذاکره‌شده در صورت ارائه Provider
+- تطبیق اتصال فعلی با اسکن غیرفعال فقط بر اساس BSSID دقیق و گزارش یکپارچه
 - گزارش JSON محلی با قرارداد داده مشترک
 - تست خودکار روی Windows و Ubuntu با Python 3.11 تا 3.14
 
@@ -78,6 +79,10 @@ myd-wifi analyze reports/scan.json
 ```bash
 myd-wifi connection
 myd-wifi connection --json reports/current-connection.json
+
+# تطبیق اتصال فعلی با اسکن غیرفعال بر اساس BSSID دقیق
+myd-wifi audit-current
+myd-wifi audit-current --json reports/current-audit.json
 ```
 
 نسخه:
@@ -93,6 +98,7 @@ myd-wifi --version
 ## شواهد امنیتی و محدودیت‌ها
 
 - `advertised_security` فقط قابلیت‌های اعلام‌شده در نتیجه اسکن را نشان می‌دهد.
+- فرمان `audit-current` اتصال را فقط با برابری دقیق BSSID به نتیجه اسکن پیوند می‌دهد؛ در نبود یا تکرار BSSID، تطبیق ناموفق/مبهم گزارش می‌شود و SSID یا RSSI جایگزین آن نمی‌شوند.
 - `negotiated_security` فقط وقتی مقدار می‌گیرد که Provider اطلاعات اتصال جاری را با شواهد کافی ارائه کند.
 - در Termux:API فعلی، نوع رمزنگاری مذاکره‌شده از فرمان connectioninfo ارائه نمی‌شود؛ بنابراین مقدار آن `null` می‌ماند.
 - در Windows، Authentication و Cipher خروجی رابط متصل از `netsh wlan show interfaces` در صورت وجود به‌عنوان اطلاعات اتصال جاری گزارش می‌شوند.
