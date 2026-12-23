@@ -23,8 +23,13 @@ class Network:
     capabilities: str
     channel: int | None = None
     channel_bandwidth_mhz: str | None = None
+    # Backward-compatible alias for advertised_security.
     security: list[str] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
+    advertised_security: list[str] = field(default_factory=list)
+    # None means the Android scan did not provide negotiated connection data.
+    negotiated_security: str | None = None
+    security_evidence_source: str = "scan_capabilities"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -32,6 +37,7 @@ class Network:
     @classmethod
     def from_scan_result(cls, item: dict[str, Any]) -> "Network":
         frequency = _optional_int(item.get("frequency_mhz"))
+        advertised = item.get("advertised_security", item.get("security", []))
         return cls(
             ssid=str(item.get("ssid") or ""),
             bssid=str(item.get("bssid") or "").lower(),
@@ -43,6 +49,16 @@ class Network:
                 str(item["channel_bandwidth_mhz"])
                 if item.get("channel_bandwidth_mhz") is not None
                 else None
+            ),
+            security=list(advertised) if isinstance(advertised, list) else [],
+            advertised_security=list(advertised) if isinstance(advertised, list) else [],
+            negotiated_security=(
+                str(item["negotiated_security"])
+                if item.get("negotiated_security") is not None
+                else None
+            ),
+            security_evidence_source=str(
+                item.get("security_evidence_source") or "scan_capabilities"
             ),
         )
 
