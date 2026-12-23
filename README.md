@@ -86,6 +86,10 @@ myd-wifi connection --json reports/current-connection.json
 myd-wifi --version
 ```
 
+## قرارداد گزارش مشترک
+
+ساختار گزارش‌های اسکن و اتصال در فایل `schemas/report.schema.json` تعریف شده است. این قرارداد برای هر دو Provider ویندوز و Android/Termux مشترک است.
+
 ## شواهد امنیتی و محدودیت‌ها
 
 - `advertised_security` فقط قابلیت‌های اعلام‌شده در نتیجه اسکن را نشان می‌دهد.
