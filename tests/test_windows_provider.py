@@ -37,6 +37,7 @@ def test_parse_windows_scan_output():
     assert network.ssid == "Office WiFi"
     assert network.bssid == "aa:bb:cc:dd:ee:ff"
     assert network.channel == 36
+    assert network.signal_percent == 87
     assert "WPA2-Personal" in network.capabilities
     assert network.rssi is None  # percentage must not be mislabeled as dBm
 
@@ -56,3 +57,14 @@ def test_parse_windows_interface_disconnected():
     assert info.ssid is None
     assert info.negotiated_security is None
     assert info.negotiated_security_status == "not_available_from_windows_netsh"
+
+
+def test_shared_report_schema_declares_both_report_types():
+    import json
+    from pathlib import Path
+
+    schema_path = Path(__file__).parents[1] / "schemas" / "report.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    assert len(schema["oneOf"]) == 2
+    assert schema["$defs"]["passiveScanReport"]["properties"]["schema_version"]["const"] == "1.1"
+    assert schema["$defs"]["connectionReport"]["properties"]["schema_version"]["const"] == "1.2"
