@@ -7,9 +7,10 @@ from pathlib import Path
 
 from . import __version__
 from .analyzer import analyze_network
+from .audit import build_current_audit
 from .connection import ConnectionInfoError, get_connection_info
 from .models import Network
-from .reporting import build_connection_report, build_report, save_json
+from .reporting import build_connection_report, build_current_audit_report, build_report, save_json
 from .scanner import ScanError, discover_networks
 
 
@@ -94,8 +95,46 @@ def main(argv: list[str] | None = None) -> int:
     connection_parser.add_argument("--json", dest="json_path")
     connection_parser.add_argument("--timeout", type=int, default=15)
 
+    audit_parser = subparsers.add_parser(
+        "audit-current", help="تطبیق BSSID اتصال فعلی با اسکن غیرفعال"
+    )
+    audit_parser.add_argument("--json", dest="json_path", help="مسیر ذخیره گزارش یکپارچه JSON")
+    audit_parser.add_argument("--timeout", type=int, default=30)
+
     args = parser.parse_args(argv)
     try:
+        if args.command == "audit-current":
+            connection = get_connection_info()
+            scanned = [analyze_network(n) for n in discover_networks(args.timeout)]
+            result = build_current_audit(connection, scanned)
+            report = build_current_audit_report(result)
+            status_labels = {
+                "matched": "تطبیق موفق",
+                "not_found_in_scan": "BSSID اتصال در اسکن پیدا نشد",
+                "connection_bssid_unavailable": "BSSID اتصال در دسترس نیست",
+                "ambiguous_match": "چند نتیجه با BSSID یکسان پیدا شد",
+            }
+            print("\nMYD WiFi Security Auditor — Current Network Audit")
+            print("=" * 72)
+            print(f"وضعیت تطبیق: {status_labels[result.match_status]}")
+            print(f"روش تطبیق: {result.match_method}")
+            print(f"تعداد شبکه‌های اسکن‌شده: {result.scan_networks_count}")
+            if result.matched_network:
+                item = result.matched_network
+                print(f"SSID: {item['ssid'] or '<Hidden>'}")
+                print(f"BSSID: {item['bssid']}")
+                print(f"Channel: {item['channel'] if item['channel'] is not None else 'نامشخص'}")
+                print("Advertised security: " + (", ".join(item['advertised_security']) or "UNKNOWN"))
+                print("Negotiated security: " + (connection.negotiated_security or "نامشخص"))
+                for finding in item["findings"]:
+                    print(f"[{finding['severity'].upper()}] {finding['title_fa']}")
+            else:
+                print("هیچ شبکه‌ای بر اساس حدس SSID یا قدرت سیگنال انتخاب نشد.")
+            if args.json_path:
+                path = save_json(report, args.json_path)
+                print(f"\nگزارش ممیزی ذخیره شد: {path}")
+            return 0
+
         if args.command == "connection":
             info = get_connection_info(args.timeout)
             print("\n" + "\n".join(_format_connection(info)), flush=True)
