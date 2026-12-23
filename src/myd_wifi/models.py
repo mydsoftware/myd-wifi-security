@@ -23,11 +23,11 @@ class Network:
     capabilities: str
     channel: int | None = None
     channel_bandwidth_mhz: str | None = None
-    # Backward-compatible alias for advertised_security.
+    # Windows exposes percentage signal; it is not an RSSI/dBm measurement.
+    signal_percent: int | None = None
     security: list[str] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
     advertised_security: list[str] = field(default_factory=list)
-    # None means the Android scan did not provide negotiated connection data.
     negotiated_security: str | None = None
     security_evidence_source: str = "scan_capabilities"
 
@@ -44,22 +44,13 @@ class Network:
             frequency_mhz=frequency,
             rssi=_optional_int(item.get("rssi")),
             capabilities=str(item.get("capabilities") or ""),
-            channel=frequency_to_channel(frequency),
-            channel_bandwidth_mhz=(
-                str(item["channel_bandwidth_mhz"])
-                if item.get("channel_bandwidth_mhz") is not None
-                else None
-            ),
+            channel=frequency_to_channel(frequency) or _optional_int(item.get("channel")),
+            channel_bandwidth_mhz=(str(item["channel_bandwidth_mhz"]) if item.get("channel_bandwidth_mhz") is not None else None),
+            signal_percent=_optional_int(item.get("signal_percent")),
             security=list(advertised) if isinstance(advertised, list) else [],
             advertised_security=list(advertised) if isinstance(advertised, list) else [],
-            negotiated_security=(
-                str(item["negotiated_security"])
-                if item.get("negotiated_security") is not None
-                else None
-            ),
-            security_evidence_source=str(
-                item.get("security_evidence_source") or "scan_capabilities"
-            ),
+            negotiated_security=str(item["negotiated_security"]) if item.get("negotiated_security") is not None else None,
+            security_evidence_source=str(item.get("security_evidence_source") or "scan_capabilities"),
         )
 
 
