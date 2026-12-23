@@ -42,6 +42,7 @@ def _format_connection(info) -> list[str]:
     def value(item):
         return str(item) if item is not None else "نامشخص"
 
+    signal = f"{info.signal_percent}%" if info.signal_percent is not None else "نامشخص"
     lines = [
         "MYD WiFi Security Auditor — Current Connection",
         "=" * 72,
@@ -52,7 +53,7 @@ def _format_connection(info) -> list[str]:
         f"Frequency: {value(info.frequency_mhz)} MHz",
         f"Channel: {value(info.channel)}",
         f"Link speed: {value(info.link_speed_mbps)} Mbps",
-        f"Signal: {value(info.signal_percent)}%",
+        f"Signal: {signal}",
         f"Connection state: {value(info.supplicant_state)}",
         f"Negotiated security: {value(info.negotiated_security)}",
     ]
