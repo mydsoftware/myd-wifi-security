@@ -193,7 +193,7 @@ def _get_ipv4_address(interface_name: str, timeout: int) -> str | None:
         return None
     for line in result.stdout.splitlines():
         candidate = line.strip()
-        if re.fullmatch(r"(?:\\d{1,3}\\.){3}\\d{1,3}", candidate):
+        if re.fullmatch(r"(?:\d{1,3}\.){3}\d{1,3}", candidate):
             octets = [int(part) for part in candidate.split(".")]
             if all(0 <= part <= 255 for part in octets):
                 return candidate
