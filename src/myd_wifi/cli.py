@@ -23,7 +23,7 @@ def _format_networks(networks: list[Network]) -> list[str]:
         ssid = network.ssid or "<Hidden>"
         advertised = network.advertised_security or network.security
         security = ", ".join(advertised) or "UNKNOWN"
-        rssi = f"{network.rssi} dBm" if network.rssi is not None else "N/A"
+        rssi = f"{network.rssi} dBm" if network.rssi is not None else (f"{network.signal_percent}%" if network.signal_percent is not None else "N/A")
         channel = str(network.channel) if network.channel is not None else "N/A"
         negotiated = network.negotiated_security or "نامشخص"
         lines.append(
@@ -53,7 +53,7 @@ def _format_connection(info) -> list[str]:
         f"Channel: {value(info.channel)}",
         f"Link speed: {value(info.link_speed_mbps)} Mbps",
         f"Signal: {value(info.signal_percent)}%",
-        f"Supplicant/Interface state: {value(info.supplicant_state)}",
+        f"Connection state: {value(info.supplicant_state)}",
         f"Negotiated security: {value(info.negotiated_security)}",
     ]
     if info.provider == "android-termux":
