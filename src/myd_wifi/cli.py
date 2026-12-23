@@ -12,23 +12,35 @@ from .reporting import build_report, save_json
 from .scanner import ScanError, discover_networks
 
 
-def _print_networks(networks: list[Network]) -> None:
-    print("\nMYD WiFi Security Auditor")
-    print("=" * 72)
+def _format_networks(networks: list[Network]) -> list[str]:
+    """Return deterministic, line-separated terminal output."""
+    lines = ["MYD WiFi Security Auditor", "=" * 72]
     if not networks:
-        print("شبکه‌ای در خروجی اسکن Android پیدا نشد.")
-        return
+        lines.append("شبکه‌ای در خروجی اسکن Android پیدا نشد.")
+        return lines
+
     for index, network in enumerate(networks, 1):
         ssid = network.ssid or "<Hidden>"
-        security = ", ".join(network.security) or "UNKNOWN"
+        advertised = network.advertised_security or network.security
+        security = ", ".join(advertised) or "UNKNOWN"
         rssi = f"{network.rssi} dBm" if network.rssi is not None else "N/A"
         channel = str(network.channel) if network.channel is not None else "N/A"
-        print(
+        negotiated = network.negotiated_security or "نامشخص"
+        lines.append(
             f"[{index:02}] {ssid} | {network.bssid or 'BSSID نامشخص'} | "
-            f"{rssi} | CH {channel} | {security}"
+            f"{rssi} | CH {channel} | Advertised: {security} | "
+            f"Negotiated: {negotiated}"
         )
         for finding in network.findings:
-            print(f"     [{finding.severity.upper()}] {finding.title_fa}")
+            lines.append(f"     [{finding.severity.upper()}] {finding.title_fa}")
+        if index < len(networks):
+            lines.append("")
+
+    return lines
+
+
+def _print_networks(networks: list[Network]) -> None:
+    print("\n" + "\n".join(_format_networks(networks)), flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -60,10 +72,9 @@ def main(argv: list[str] | None = None) -> int:
             networks = []
             for item in items:
                 network = Network.from_scan_result(item)
-                # Rehydrate already-normalized model fields from our own reports.
-                if "capabilities" not in item and item.get("security"):
-                    network.security = list(item["security"])
-                    network.findings = []
+                # Reports from 1.0 may contain the legacy security field only.
+                if not network.capabilities and network.advertised_security:
+                    network.security = list(network.advertised_security)
                 else:
                     analyze_network(network)
                 networks.append(network)
