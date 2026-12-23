@@ -17,7 +17,7 @@
 ## معماری
 
 - **Core مشترک:** مدل‌ها، Analyzer، گزارش‌گیری، CLI و قرارداد JSON.
-- **Windows Provider:** استفاده فقط‌خواندنی از `netsh wlan`.
+- **Windows Provider:** استفاده فقط‌خواندنی از `netsh wlan` و PowerShell `Get-NetIPAddress` برای IP رابط متصل.
 - **Android/Termux Provider:** استفاده از Termux:API.
 - **Android Native Provider:** در نقشه راه برای دسترسی رسمی‌تر به APIهای Android.
 - **Provider انتخابی:** به‌صورت خودکار بر اساس سیستم‌عامل جاری انتخاب می‌شود.
