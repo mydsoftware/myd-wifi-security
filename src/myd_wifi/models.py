@@ -23,13 +23,13 @@ class Network:
     capabilities: str
     channel: int | None = None
     channel_bandwidth_mhz: str | None = None
-    # Windows exposes percentage signal; it is not an RSSI/dBm measurement.
-    signal_percent: int | None = None
     security: list[str] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
     advertised_security: list[str] = field(default_factory=list)
     negotiated_security: str | None = None
     security_evidence_source: str = "scan_capabilities"
+    # Windows exposes percentage signal; it is not an RSSI/dBm measurement.
+    signal_percent: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
