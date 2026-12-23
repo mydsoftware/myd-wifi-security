@@ -8,7 +8,7 @@ from typing import Any
 
 
 class ConnectionInfoError(RuntimeError):
-    """Raised when Android connection information cannot be retrieved."""
+    """Raised when connection information cannot be retrieved."""
 
 
 @dataclass(slots=True)
@@ -22,6 +22,11 @@ class ConnectionInfo:
     supplicant_state: str | None = None
     negotiated_security: str | None = None
     negotiated_security_status: str = "not_exposed_by_termux_connectioninfo"
+    provider: str = "android-termux"
+    authentication: str | None = None
+    cipher: str | None = None
+    channel: int | None = None
+    signal_percent: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -50,7 +55,7 @@ def parse_connection_info(payload: Any) -> ConnectionInfo:
     )
 
 
-def get_connection_info(timeout: int = 15) -> ConnectionInfo:
+def _get_termux_connection_info(timeout: int = 15) -> ConnectionInfo:
     executable = shutil.which("termux-wifi-connectioninfo")
     if executable is None:
         raise ConnectionInfoError(
@@ -74,3 +79,10 @@ def get_connection_info(timeout: int = 15) -> ConnectionInfo:
     except json.JSONDecodeError as exc:
         raise ConnectionInfoError("خروجی اطلاعات اتصال JSON معتبر نیست.") from exc
     return parse_connection_info(payload)
+
+
+def get_connection_info(timeout: int = 15) -> ConnectionInfo:
+    """دریافت اطلاعات اتصال از Provider سیستم‌عامل جاری."""
+    from .providers import get_provider
+
+    return get_provider().get_connection_info(timeout)
