@@ -45,6 +45,7 @@ def test_parse_windows_scan_output():
 def test_parse_windows_interface_connected():
     info = parse_interface_output(INTERFACE)
     assert info.ssid == "Office WiFi"
+    assert info.interface_name == "Wi-Fi"
     assert info.bssid == "aa:bb:cc:dd:ee:ff"
     assert info.negotiated_security == "WPA2-Personal / CCMP"
     assert info.link_speed_mbps == 780
