@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "audit-current":
-            connection = get_connection_info()
+            connection = get_connection_info(timeout=15)
             scanned = [analyze_network(n) for n in discover_networks(args.timeout)]
             result = build_current_audit(connection, scanned)
             report = build_current_audit_report(result)
