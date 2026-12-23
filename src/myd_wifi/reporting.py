@@ -41,13 +41,19 @@ def build_connection_report(info: ConnectionInfo) -> dict[str, Any]:
         "assessment_type": "current_device_connection_diagnostics",
         "connection": info.to_dict(),
         "security_evidence": {
-            "negotiated_security": None,
+            "negotiated_security": info.negotiated_security,
             "status": info.negotiated_security_status,
-            "note_fa": "Termux:API نوع رمزنگاری مذاکره‌شده اتصال را در این خروجی ارائه نمی‌کند.",
+            "note_fa": (
+                "اطلاعات Authentication و Cipher از رابط متصل Windows خوانده شده است."
+                if info.negotiated_security is not None
+                else "Provider نوع امنیت مذاکره‌شده را در این خروجی ارائه نکرده است."
+            ),
         },
         "limitations_fa": [
             "این گزارش فقط اطلاعات اتصال فعلی همین دستگاه را می‌خواند.",
-            "وضعیت COMPLETED به معنی اتصال برقرار است و نوع رمزنگاری را مشخص نمی‌کند.",
+            "وضعیت اتصال به‌تنهایی نوع رمزنگاری را مشخص نمی‌کند.",
+            "در Android/Termux، خروجی فعلی Termux:API نوع رمزنگاری مذاکره‌شده را ارائه نمی‌کند.",
+            "در Windows، Authentication و Cipher فقط در صورت ارائه خروجی رابط متصل ثبت می‌شوند.",
             "هیچ تلاش اتصال، احراز هویت، تغییر تنظیمات یا آزمون تهاجمی انجام نمی‌شود.",
             "IP و BSSID شناسه‌های محلی هستند؛ پیش از اشتراک‌گذاری گزارش آن‌ها را حذف یا ناشناس‌سازی کنید.",
         ],
