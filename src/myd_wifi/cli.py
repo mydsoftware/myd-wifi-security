@@ -7,8 +7,9 @@ from pathlib import Path
 
 from . import __version__
 from .analyzer import analyze_network
+from .connection import ConnectionInfoError, get_connection_info
 from .models import Network
-from .reporting import build_report, save_json
+from .reporting import build_connection_report, build_report, save_json
 from .scanner import ScanError, discover_networks
 
 
@@ -18,7 +19,6 @@ def _format_networks(networks: list[Network]) -> list[str]:
     if not networks:
         lines.append("شبکه‌ای در خروجی اسکن Android پیدا نشد.")
         return lines
-
     for index, network in enumerate(networks, 1):
         ssid = network.ssid or "<Hidden>"
         advertised = network.advertised_security or network.security
@@ -35,12 +35,31 @@ def _format_networks(networks: list[Network]) -> list[str]:
             lines.append(f"     [{finding.severity.upper()}] {finding.title_fa}")
         if index < len(networks):
             lines.append("")
-
     return lines
 
 
+def _format_connection(info) -> list[str]:
+    def value(item):
+        return str(item) if item is not None else "نامشخص"
+
+    return [
+        "MYD WiFi Security Auditor — Current Connection",
+        "=" * 72,
+        f"SSID: {value(info.ssid)}",
+        f"BSSID: {value(info.bssid)}",
+        f"IP: {value(info.ip)}",
+        f"Frequency: {value(info.frequency_mhz)} MHz",
+        f"Link speed: {value(info.link_speed_mbps)} Mbps",
+        f"Network ID: {value(info.network_id)}",
+        f"Supplicant state: {value(info.supplicant_state)}",
+        "Negotiated security: در API فعلی Termux ارائه نمی‌شود",
+        "",
+        "نکته: COMPLETED وضعیت اتصال احراز‌شده را نشان می‌دهد، نه نوع رمزنگاری مذاکره‌شده.",
+    ]
+
+
 def _print_networks(networks: list[Network]) -> None:
-    print("\n" + "\n".join(_format_networks(networks)), flush=True)
+    print("\\n" + "\\n".join(_format_networks(networks)), flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -59,9 +78,22 @@ def main(argv: list[str] | None = None) -> int:
     analyze_parser.add_argument("input", type=Path)
     analyze_parser.add_argument("--json", dest="json_path")
 
-    args = parser.parse_args(argv)
+    connection_parser = subparsers.add_parser(
+        "connection", help="نمایش اطلاعات اتصال Wi-Fi فعلی همین دستگاه"
+    )
+    connection_parser.add_argument("--json", dest="json_path")
+    connection_parser.add_argument("--timeout", type=int, default=15)
 
+    args = parser.parse_args(argv)
     try:
+        if args.command == "connection":
+            info = get_connection_info(args.timeout)
+            print("\\n" + "\\n".join(_format_connection(info)), flush=True)
+            if args.json_path:
+                path = save_json(build_connection_report(info), args.json_path)
+                print(f"\\nگزارش اتصال ذخیره شد: {path}")
+            return 0
+
         if args.command == "scan":
             networks = [analyze_network(n) for n in discover_networks(args.timeout)]
         else:
@@ -72,7 +104,6 @@ def main(argv: list[str] | None = None) -> int:
             networks = []
             for item in items:
                 network = Network.from_scan_result(item)
-                # Reports from 1.0 may contain the legacy security field only.
                 if not network.capabilities and network.advertised_security:
                     network.security = list(network.advertised_security)
                 else:
@@ -82,8 +113,8 @@ def main(argv: list[str] | None = None) -> int:
         _print_networks(networks)
         if args.json_path:
             path = save_json(build_report(networks), args.json_path)
-            print(f"\nگزارش ذخیره شد: {path}")
+            print(f"\\nگزارش ذخیره شد: {path}")
         return 0
-    except (ScanError, OSError, ValueError, json.JSONDecodeError) as exc:
+    except (ScanError, ConnectionInfoError, OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"خطا: {exc}", file=sys.stderr)
         return 2
