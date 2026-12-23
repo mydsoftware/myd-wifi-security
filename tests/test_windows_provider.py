@@ -69,3 +69,26 @@ def test_shared_report_schema_declares_both_report_types():
     assert len(schema["oneOf"]) == 2
     assert schema["$defs"]["passiveScanReport"]["properties"]["schema_version"]["const"] == "1.1"
     assert schema["$defs"]["connectionReport"]["properties"]["schema_version"]["const"] == "1.2"
+
+
+
+def test_windows_ipv4_provider_parses_powershell_result(monkeypatch):
+    from types import SimpleNamespace
+    from myd_wifi.providers import windows
+
+    def fake_run(*args, **kwargs):
+        return SimpleNamespace(returncode=0, stdout="192.168.1.25\n", stderr="")
+
+    monkeypatch.setattr(windows.subprocess, "run", fake_run)
+    assert windows._get_ipv4_address("Wi-Fi", timeout=5) == "192.168.1.25"
+
+
+def test_windows_ipv4_provider_rejects_invalid_address(monkeypatch):
+    from types import SimpleNamespace
+    from myd_wifi.providers import windows
+
+    def fake_run(*args, **kwargs):
+        return SimpleNamespace(returncode=0, stdout="999.999.1.2\n", stderr="")
+
+    monkeypatch.setattr(windows.subprocess, "run", fake_run)
+    assert windows._get_ipv4_address("Wi-Fi", timeout=5) is None
