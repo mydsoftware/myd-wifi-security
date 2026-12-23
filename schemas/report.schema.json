@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mydsoftware/myd-wifi-security/blob/main/schemas/report.schema.json",
+  "title": "MYD WiFi Security Auditor Report",
+  "description": "قرارداد مشترک گزارش‌های اسکن غیرفعال و تشخیص اتصال فعلی در Windows و Android/Termux",
+  "oneOf": [
+    { "$ref": "#/$defs/passiveScanReport" },
+    { "$ref": "#/$defs/connectionReport" }
+  ],
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["code", "severity", "title_fa", "evidence"],
+      "properties": {
+        "code": { "type": "string" },
+        "severity": { "type": "string" },
+        "title_fa": { "type": "string" },
+        "evidence": { "type": "string" },
+        "confidence": { "type": "string" },
+        "recommendation_fa": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "network": {
+      "type": "object",
+      "required": ["ssid", "bssid", "frequency_mhz", "rssi", "capabilities"],
+      "properties": {
+        "ssid": { "type": "string" },
+        "bssid": { "type": "string" },
+        "frequency_mhz": { "type": ["integer", "null"] },
+        "rssi": { "type": ["integer", "null"], "description": "RSSI برحسب dBm؛ درصد Signal ویندوز در این فیلد قرار نمی‌گیرد." },
+        "signal_percent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "channel": { "type": ["integer", "null"] },
+        "channel_bandwidth_mhz": { "type": ["string", "null"] },
+        "capabilities": { "type": "string" },
+        "security": { "type": "array", "items": { "type": "string" } },
+        "advertised_security": { "type": "array", "items": { "type": "string" } },
+        "negotiated_security": { "type": ["string", "null"] },
+        "security_evidence_source": { "type": "string" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+      },
+      "additionalProperties": true
+    },
+    "passiveScanReport": {
+      "type": "object",
+      "required": ["schema_version", "project", "generated_at", "assessment_type", "networks_count", "networks"],
+      "properties": {
+        "schema_version": { "const": "1.1" },
+        "project": { "const": "MYD WiFi Security Auditor" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "assessment_type": { "const": "passive_advertisement_analysis" },
+        "networks_count": { "type": "integer", "minimum": 0 },
+        "security_evidence": { "type": "object" },
+        "networks": { "type": "array", "items": { "$ref": "#/$defs/network" } },
+        "limitations_fa": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "connectionReport": {
+      "type": "object",
+      "required": ["schema_version", "project", "generated_at", "assessment_type", "connection", "security_evidence"],
+      "properties": {
+        "schema_version": { "const": "1.2" },
+        "project": { "const": "MYD WiFi Security Auditor" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "assessment_type": { "const": "current_device_connection_diagnostics" },
+        "connection": {
+          "type": "object",
+          "properties": {
+            "ssid": { "type": ["string", "null"] },
+            "bssid": { "type": ["string", "null"] },
+            "ip": { "type": ["string", "null"] },
+            "frequency_mhz": { "type": ["integer", "null"] },
+            "link_speed_mbps": { "type": ["integer", "null"] },
+            "network_id": { "type": ["integer", "null"] },
+            "supplicant_state": { "type": ["string", "null"] },
+            "negotiated_security": { "type": ["string", "null"] },
+            "negotiated_security_status": { "type": "string" },
+            "provider": { "type": "string" },
+            "authentication": { "type": ["string", "null"] },
+            "cipher": { "type": ["string", "null"] },
+            "channel": { "type": ["integer", "null"] },
+            "signal_percent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 }
+          },
+          "additionalProperties": true
+        },
+        "security_evidence": { "type": "object" },
+        "limitations_fa": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    }
+  }
+}
