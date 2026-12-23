@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- افزودن قرارداد Provider برای جداسازی هسته مشترک از سیستم‌عامل.
+- افزودن قرارداد `WiFiProvider` برای جداسازی هسته مشترک از سیستم‌عامل.
 - افزودن Windows Provider مبتنی بر `netsh wlan` برای اسکن غیرفعال و اطلاعات اتصال جاری.
+- دریافت IPv4 رابط Wi-Fi متصل در Windows از طریق PowerShell `Get-NetIPAddress`.
 - حفظ Termux Provider و APIهای سازگاری قبلی.
 - انتخاب خودکار Provider بر اساس سیستم‌عامل.
 - گسترش مدل ConnectionInfo برای ارائه provider، authentication، cipher، channel و signal percentage.
