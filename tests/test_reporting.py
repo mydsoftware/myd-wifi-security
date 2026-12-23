@@ -31,3 +31,15 @@ def test_legacy_report_security_field_is_readable():
     })
     assert network.advertised_security == ["WPA2", "AES_FAMILY"]
     assert network.security == network.advertised_security
+
+
+def test_connection_report_marks_negotiated_security_unavailable():
+    from myd_wifi.connection import parse_connection_info
+    from myd_wifi.reporting import build_connection_report
+
+    report = build_connection_report(parse_connection_info({
+        "ssid": "private-network", "supplicant_state": "COMPLETED"
+    }))
+    assert report["assessment_type"] == "current_device_connection_diagnostics"
+    assert report["security_evidence"]["negotiated_security"] is None
+    assert report["connection"]["supplicant_state"] == "COMPLETED"
