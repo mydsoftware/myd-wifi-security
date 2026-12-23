@@ -58,7 +58,7 @@ def save_json(report: dict[str, Any], path: str | Path) -> Path:
     destination = Path(path).expanduser()
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return destination
