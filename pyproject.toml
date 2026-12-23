@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "myd-wifi-security"
 version = "0.1.0"
-description = "Android-first passive Wi-Fi discovery and security evidence analyzer for Termux"
+description = "Cross-platform passive Wi-Fi discovery and security evidence analyzer"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
