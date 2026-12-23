@@ -1,4 +1,5 @@
-from myd_wifi.cli import _format_networks
+from myd_wifi.cli import _format_connection, _format_networks
+from myd_wifi.connection import parse_connection_info
 from myd_wifi.models import Finding, Network
 
 
@@ -27,3 +28,10 @@ def test_formatter_separates_networks_and_findings():
 
 def test_formatter_handles_empty_scan():
     assert _format_networks([])[-1] == "شبکه‌ای در خروجی اسکن Android پیدا نشد."
+
+
+def test_connection_formatter_does_not_infer_negotiated_cipher():
+    info = parse_connection_info({"ssid": "my-network", "supplicant_state": "COMPLETED"})
+    lines = _format_connection(info)
+    assert any("Supplicant state: COMPLETED" in line for line in lines)
+    assert any("نوع رمزنگاری مذاکره‌شده" in line for line in lines)
