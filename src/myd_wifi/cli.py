@@ -1,4 +1,4 @@
-"""Command-line interface."""
+"""Cross-platform command-line interface."""
 
 import argparse
 import json
@@ -17,7 +17,7 @@ def _format_networks(networks: list[Network]) -> list[str]:
     """Return deterministic, line-separated terminal output."""
     lines = ["MYD WiFi Security Auditor", "=" * 72]
     if not networks:
-        lines.append("شبکه‌ای در خروجی اسکن Android پیدا نشد.")
+        lines.append("شبکه‌ای در خروجی اسکن سیستم‌عامل پیدا نشد.")
         return lines
     for index, network in enumerate(networks, 1):
         ssid = network.ssid or "<Hidden>"
@@ -42,20 +42,29 @@ def _format_connection(info) -> list[str]:
     def value(item):
         return str(item) if item is not None else "نامشخص"
 
-    return [
+    lines = [
         "MYD WiFi Security Auditor — Current Connection",
         "=" * 72,
+        f"Provider: {value(info.provider)}",
         f"SSID: {value(info.ssid)}",
         f"BSSID: {value(info.bssid)}",
         f"IP: {value(info.ip)}",
         f"Frequency: {value(info.frequency_mhz)} MHz",
+        f"Channel: {value(info.channel)}",
         f"Link speed: {value(info.link_speed_mbps)} Mbps",
-        f"Network ID: {value(info.network_id)}",
-        f"Supplicant state: {value(info.supplicant_state)}",
-        "Negotiated security: در API فعلی Termux ارائه نمی‌شود",
-        "",
-        "نکته: COMPLETED وضعیت اتصال احراز‌شده را نشان می‌دهد، نه نوع رمزنگاری مذاکره‌شده.",
+        f"Signal: {value(info.signal_percent)}%",
+        f"Supplicant/Interface state: {value(info.supplicant_state)}",
+        f"Negotiated security: {value(info.negotiated_security)}",
     ]
+    if info.provider == "android-termux":
+        lines.extend([
+            "",
+            "نکته: Termux:API نوع رمزنگاری مذاکره‌شده را در این مسیر ارائه نمی‌کند.",
+            "وضعیت اتصال به‌تنهایی مدرک نوع رمزنگاری نیست.",
+        ])
+    elif info.negotiated_security is None:
+        lines.extend(["", "نوع امنیت مذاکره‌شده از خروجی Windows قابل تعیین نبود."])
+    return lines
 
 
 def _print_networks(networks: list[Network]) -> None:
@@ -65,7 +74,7 @@ def _print_networks(networks: list[Network]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="myd-wifi",
-        description="شناسایی غیرفعال و تحلیل شواهد امنیتی Wi-Fi در Termux",
+        description="شناسایی غیرفعال و تحلیل شواهد امنیتی Wi-Fi در Windows و Android/Termux",
     )
     parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -115,6 +124,6 @@ def main(argv: list[str] | None = None) -> int:
             path = save_json(build_report(networks), args.json_path)
             print(f"\nگزارش ذخیره شد: {path}")
         return 0
-    except (ScanError, ConnectionInfoError, OSError, ValueError, json.JSONDecodeError) as exc:
+    except (ScanError, ConnectionInfoError, RuntimeError, OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"خطا: {exc}", file=sys.stderr)
         return 2
