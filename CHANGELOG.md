@@ -2,11 +2,14 @@
 
 ## Unreleased
 
-- افزودن فرمان `myd-wifi connection` برای خواندن اطلاعات اتصال فعلی همین دستگاه با Termux:API.
-- افزودن گزارش JSON مستقل برای اتصال جاری با schema نسخه 1.2.
-- اعلام صریح اینکه Termux:API در این مسیر نوع امنیت مذاکره‌شده را ارائه نمی‌کند.
-- اصلاح metadata مجوز به SPDX string و رفع هشدار deprecation مربوط به license.
-- افزودن تست‌های parser، CLI و گزارش اتصال.
+- افزودن قرارداد Provider برای جداسازی هسته مشترک از سیستم‌عامل.
+- افزودن Windows Provider مبتنی بر `netsh wlan` برای اسکن غیرفعال و اطلاعات اتصال جاری.
+- حفظ Termux Provider و APIهای سازگاری قبلی.
+- انتخاب خودکار Provider بر اساس سیستم‌عامل.
+- گسترش مدل ConnectionInfo برای ارائه provider، authentication، cipher، channel و signal percentage.
+- افزودن تست parser خروجی Windows.
+- گسترش CI به Windows و Ubuntu با Python 3.11 تا 3.14.
+- بازنویسی مستندات نصب و اجرای Windows و Android/Termux.
 
 ## 0.1.0
 
