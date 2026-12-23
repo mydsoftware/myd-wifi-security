@@ -92,3 +92,39 @@ def test_windows_ipv4_provider_rejects_invalid_address(monkeypatch):
 
     monkeypatch.setattr(windows.subprocess, "run", fake_run)
     assert windows._get_ipv4_address("Wi-Fi", timeout=5) is None
+
+
+def test_german_windows_scan_labels_are_supported():
+    output = """
+SSID 1 : Buero
+    Authentifizierung : WPA2-Personal
+    Verschluesselung : CCMP
+    BSSID 1 : 10:20:30:40:50:60
+         Signal : 78%
+         Kanal : 11
+"""
+    network = parse_scan_output(output)[0]
+    assert network.ssid == "Buero"
+    assert network.channel == 11
+    assert network.signal_percent == 78
+    assert "WPA2-Personal" in network.capabilities
+
+
+def test_german_windows_connection_labels_are_supported():
+    output = """
+    Name : Wi-Fi
+    Status : Verbunden
+    SSID : Buero
+    BSSID : 10:20:30:40:50:60
+    Authentifizierung : WPA2-Personal
+    Verschluesselung : CCMP
+    Kanal : 11
+    Signal : 81%
+    Empfangsrate (Mbit/s) : 144
+    Uebertragungsrate (Mbit/s) : 72
+"""
+    info = parse_interface_output(output)
+    assert info.ssid == "Buero"
+    assert info.negotiated_security == "WPA2-Personal / CCMP"
+    assert info.channel == 11
+    assert info.signal_percent == 81
