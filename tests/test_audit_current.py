@@ -58,3 +58,23 @@ def test_current_audit_report_keeps_evidence_separate():
     assert report["security_evidence"]["advertised_security"] == ["WPA2", "AES_FAMILY", "WPS_ADVERTISED"]
     assert report["security_evidence"]["negotiated_security"] is None
     assert report["match_status"] == "matched"
+
+
+def test_audit_current_cli_writes_report(monkeypatch, tmp_path, capsys):
+    import json
+    from myd_wifi import cli
+
+    connection = ConnectionInfo(
+        ssid="sample", bssid="aa:bb:cc:dd:ee:ff",
+        supplicant_state="COMPLETED",
+    )
+    monkeypatch.setattr(cli, "get_connection_info", lambda timeout=15: connection)
+    monkeypatch.setattr(cli, "discover_networks", lambda timeout=30: [make_network()])
+
+    output = tmp_path / "audit.json"
+    assert cli.main(["audit-current", "--json", str(output)]) == 0
+    captured = capsys.readouterr()
+    assert "تطبیق موفق" in captured.out
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["match_status"] == "matched"
+    assert report["matched_network"]["bssid"] == "aa:bb:cc:dd:ee:ff"
