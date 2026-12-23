@@ -86,7 +86,7 @@ def parse_scan_output(output: str) -> list[Network]:
         if value is not None:
             encryption = value
             continue
-        bssid_match = re.match(r"^\\s*BSSID\\s+\\d+\\s*:\\s*(.*?)\\s*$", line, re.IGNORECASE)
+        bssid_match = re.match(r"^\s*BSSID\s+\d+\s*:\s*(.*?)\s*$", line, re.IGNORECASE)
         value = bssid_match.group(1).strip() if bssid_match else _field(line, ("BSSID",))
         if value is not None:
             flush()
