@@ -43,3 +43,18 @@ def test_connection_report_marks_negotiated_security_unavailable():
     assert report["assessment_type"] == "current_device_connection_diagnostics"
     assert report["security_evidence"]["negotiated_security"] is None
     assert report["connection"]["supplicant_state"] == "COMPLETED"
+
+
+def test_windows_negotiated_security_is_preserved_in_connection_report():
+    from myd_wifi.connection import ConnectionInfo
+    from myd_wifi.reporting import build_connection_report
+
+    info = ConnectionInfo(
+        ssid="office", provider="windows-netsh",
+        negotiated_security="WPA2-Personal / CCMP",
+        negotiated_security_status="available_from_windows_current_interface",
+        authentication="WPA2-Personal", cipher="CCMP",
+    )
+    report = build_connection_report(info)
+    assert report["security_evidence"]["negotiated_security"] == "WPA2-Personal / CCMP"
+    assert report["security_evidence"]["status"] == "available_from_windows_current_interface"
