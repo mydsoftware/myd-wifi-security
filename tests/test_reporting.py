@@ -6,17 +6,28 @@ from myd_wifi.reporting import build_report, save_json
 
 def test_report_round_trip(tmp_path):
     network = Network(
-        ssid="sample",
-        bssid="00:11:22:33:44:55",
-        frequency_mhz=2412,
-        rssi=-40,
-        capabilities="[WPA2-PSK-CCMP]",
-        channel=1,
-        security=["WPA2"],
+        ssid="sample", bssid="00:11:22:33:44:55",
+        frequency_mhz=2412, rssi=-40, capabilities="[WPA2-PSK-CCMP]",
+        channel=1, security=["WPA2"], advertised_security=["WPA2"],
     )
     report = build_report([network])
     path = save_json(report, tmp_path / "nested" / "report.json")
     loaded = json.loads(path.read_text(encoding="utf-8"))
     assert loaded["networks_count"] == 1
     assert loaded["assessment_type"] == "passive_advertisement_analysis"
+    assert loaded["schema_version"] == "1.1"
+    assert loaded["security_evidence"]["negotiated"] is None
+    assert loaded["security_evidence"]["negotiated_status"] == "not_available_from_passive_scan"
     assert loaded["networks"][0]["ssid"] == "sample"
+    assert loaded["networks"][0]["advertised_security"] == ["WPA2"]
+    assert loaded["networks"][0]["negotiated_security"] is None
+    assert loaded["networks"][0]["security"] == ["WPA2"]
+
+
+def test_legacy_report_security_field_is_readable():
+    network = Network.from_scan_result({
+        "ssid": "legacy", "bssid": "00:11:22:33:44:55",
+        "security": ["WPA2", "AES_FAMILY"],
+    })
+    assert network.advertised_security == ["WPA2", "AES_FAMILY"]
+    assert network.security == network.advertised_security
