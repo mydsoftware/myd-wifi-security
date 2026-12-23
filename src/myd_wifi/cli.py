@@ -59,7 +59,7 @@ def _format_connection(info) -> list[str]:
 
 
 def _print_networks(networks: list[Network]) -> None:
-    print("\\n" + "\\n".join(_format_networks(networks)), flush=True)
+    print("\n" + "\n".join(_format_networks(networks)), flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -88,10 +88,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "connection":
             info = get_connection_info(args.timeout)
-            print("\\n" + "\\n".join(_format_connection(info)), flush=True)
+            print("\n" + "\n".join(_format_connection(info)), flush=True)
             if args.json_path:
                 path = save_json(build_connection_report(info), args.json_path)
-                print(f"\\nگزارش اتصال ذخیره شد: {path}")
+                print(f"\nگزارش اتصال ذخیره شد: {path}")
             return 0
 
         if args.command == "scan":
@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         _print_networks(networks)
         if args.json_path:
             path = save_json(build_report(networks), args.json_path)
-            print(f"\\nگزارش ذخیره شد: {path}")
+            print(f"\nگزارش ذخیره شد: {path}")
         return 0
     except (ScanError, ConnectionInfoError, OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"خطا: {exc}", file=sys.stderr)
