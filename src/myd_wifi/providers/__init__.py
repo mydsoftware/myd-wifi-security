@@ -3,11 +3,12 @@
 import os
 import sys
 
+from .base import WiFiProvider
 from .windows import WindowsProvider
 from .termux import TermuxProvider
 
 
-def get_provider():
+def get_provider() -> WiFiProvider:
     """انتخاب خودکار پروایدر متناسب با سیستم‌عامل میزبان."""
     if sys.platform == "win32":
         return WindowsProvider()
