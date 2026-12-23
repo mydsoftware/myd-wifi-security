@@ -1,27 +1,54 @@
 # MYD WiFi Security Auditor
 
-ابزار متن‌باز و Android-first برای شناسایی شبکه‌های Wi-Fi، تحلیل شواهد امنیتی قابل مشاهده و تولید گزارش فارسی؛ با تمرکز بر اجرای محلی روی Termux و گوشی‌های ARM64.
+ابزار چندسکویی و متن‌باز برای شناسایی غیرفعال شبکه‌های Wi-Fi، تحلیل شواهد امنیتی قابل مشاهده و تولید گزارش فارسی. هسته تحلیل، مدل داده، CLI و قالب گزارش در Windows و Android/Termux مشترک است و دسترسی سیستم‌عامل از طریق Provider مستقل انجام می‌شود.
 
-> وضعیت: نسخه آغازین توسعه (0.1.0). اسکن شبکه‌های اطراف غیرفعال است؛ فرمان اتصال فقط اطلاعات اتصال فعلی همین دستگاه را می‌خواند.
+> وضعیت: نسخه آغازین توسعه (0.1.0). اسکن فقط‌خواندنی است؛ فرمان اتصال فقط اطلاعات اتصال فعلی همین دستگاه را می‌خواند.
 
 ## قابلیت‌ها
 
-- شناسایی شبکه‌های قابل مشاهده با `Termux:API`
-- نمایش SSID، BSSID، فرکانس، کانال، RSSI و قابلیت‌های اعلام‌شده
+- اسکن غیرفعال شبکه‌های قابل مشاهده در Windows و Android/Termux
+- نمایش SSID، BSSID، کانال و اطلاعات سیگنال در صورت ارائه سیستم‌عامل
 - تحلیل محافظه‌کارانه WPA/WPA2/WPA3، cipherها و نشانگر WPS
 - تفکیک قابلیت‌های اعلام‌شده از اطلاعات اتصال فعلی
-- گزارش JSON محلی
-- تست خودکار روی Python 3.11 تا 3.14
+- خواندن اطلاعات اتصال فعلی و نوع امنیت مذاکره‌شده در صورت ارائه Provider
+- گزارش JSON محلی با قرارداد داده مشترک
+- تست خودکار روی Windows و Ubuntu با Python 3.11 تا 3.14
 
-## پلتفرم هدف
+## معماری
 
-- Samsung Galaxy A54 / Android 16 / ARM64
-- Termux و Python 3.14
-- بدون نیاز اجباری به Root
+- **Core مشترک:** مدل‌ها، Analyzer، گزارش‌گیری، CLI و قرارداد JSON.
+- **Windows Provider:** استفاده فقط‌خواندنی از `netsh wlan`.
+- **Android/Termux Provider:** استفاده از Termux:API.
+- **Android Native Provider:** در نقشه راه برای دسترسی رسمی‌تر به APIهای Android.
+- **Provider انتخابی:** به‌صورت خودکار بر اساس سیستم‌عامل جاری انتخاب می‌شود.
 
-Android ممکن است دسترسی مستقیم برنامه‌های عادی به Netlink و Monitor Mode را مسدود کند. اسکن شبکه‌ها از Android Wi-Fi API از طریق Termux:API انجام می‌شود.
+## نصب روی Windows
 
-## نصب روی Termux
+پیش‌نیازها:
+- Windows 10 یا 11
+- Python 3.11 یا جدیدتر
+- قابلیت WLAN و درایور Wi-Fi فعال
+- اجرای فرمان‌های `netsh wlan` در سیستم
+
+در PowerShell:
+
+```powershell
+git clone https://github.com/mydsoftware/myd-wifi-security.git
+cd myd-wifi-security
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+اگر PowerShell اجرای فعال‌سازی را مسدود کرد، می‌توان فرمان‌ها را با مسیر مستقیم اجرا کرد:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\myd-wifi.exe scan
+```
+
+## نصب روی Android/Termux
 
 Termux و برنامه همراه Termux:API را از منبع سازگار و یکسان نصب کنید:
 
@@ -29,25 +56,14 @@ Termux و برنامه همراه Termux:API را از منبع سازگار و 
 pkg update && pkg upgrade -y
 pkg install python termux-api git -y
 termux-setup-storage
+git clone https://github.com/mydsoftware/myd-wifi-security.git
+cd myd-wifi-security
+python -m pip install -e ".[dev]" -i https://mirror-pypi.runflare.com/simple
 ```
 
 مجوزهای لازم Android برای Termux:API، از جمله Nearby devices/Wi-Fi و در نسخه‌های مربوط Location، باید فعال باشند.
 
-## نصب پروژه
-
-```bash
-git clone https://github.com/mydsoftware/myd-wifi-security.git
-cd myd-wifi-security
-python -m pip install -e .
-```
-
-در صورت استفاده از mirror پایتون:
-
-```bash
-python -m pip install -e ".[dev]" -i https://mirror-pypi.runflare.com/simple
-```
-
-## فرمان‌ها
+## فرمان‌ها (مشترک)
 
 اسکن غیرفعال شبکه‌های قابل مشاهده:
 
@@ -57,27 +73,37 @@ myd-wifi scan --json reports/scan.json
 myd-wifi analyze reports/scan.json
 ```
 
-خواندن اطلاعات اتصال Wi-Fi فعلی همین گوشی:
+خواندن اطلاعات اتصال Wi-Fi فعلی همین دستگاه:
 
 ```bash
 myd-wifi connection
 myd-wifi connection --json reports/current-connection.json
 ```
 
-فرمان `connection` از `termux-wifi-connectioninfo` استفاده می‌کند و SSID، BSSID، IP، فرکانس، سرعت لینک، Network ID و supplicant state را در صورت ارائه Android نمایش می‌دهد.
+نسخه:
 
-### محدودیت امنیت مذاکره‌شده
+```bash
+myd-wifi --version
+```
 
-خروجی فعلی Termux:API نوع cipher یا پروتکل امنیتی مذاکره‌شده اتصال را ارائه نمی‌کند. بنابراین حتی اگر `supplicant_state=COMPLETED` باشد، مقدار `negotiated_security` عمداً `null` باقی می‌ماند. COMPLETED فقط وضعیت اتصال را نشان می‌دهد و مدرک WPA2/WPA3 یا AES/CCMP نیست.
+## شواهد امنیتی و محدودیت‌ها
 
-برای اسکن شبکه‌های اطراف نیز `advertised_security` فقط از capabilities خوانده می‌شود و نباید با امنیت مذاکره‌شده اتصال اشتباه گرفته شود.
+- `advertised_security` فقط قابلیت‌های اعلام‌شده در نتیجه اسکن را نشان می‌دهد.
+- `negotiated_security` فقط وقتی مقدار می‌گیرد که Provider اطلاعات اتصال جاری را با شواهد کافی ارائه کند.
+- در Termux:API فعلی، نوع رمزنگاری مذاکره‌شده از فرمان connectioninfo ارائه نمی‌شود؛ بنابراین مقدار آن `null` می‌ماند.
+- در Windows، Authentication و Cipher خروجی رابط متصل از `netsh wlan show interfaces` در صورت وجود به‌عنوان اطلاعات اتصال جاری گزارش می‌شوند.
+- WPS در capabilities اثبات آسیب‌پذیری WPS نیست.
+- TKIP یعنی پشتیبانی اعلام‌شده؛ نه لزوماً استفاده در اتصال جاری.
+- درصد Signal ویندوز معادل RSSI برحسب dBm نیست و در فیلد RSSI قرار نمی‌گیرد.
+- نسخه فعلی Windows Provider خروجی انگلیسی `netsh` را تجزیه می‌کند؛ برای خروجی محلی‌سازی‌شده یا قالب ناشناخته باید Provider بومی توسعه یابد. داده ناقص به‌عنوان نتیجه قطعی تفسیر نمی‌شود.
+- Android ممکن است دسترسی مستقیم برنامه‌های عادی به Netlink و Monitor Mode را مسدود کند؛ اسکن از Android Wi-Fi API از طریق Termux:API انجام می‌شود.
+- اطلاعات اسکن و گزارش اتصال ممکن است شامل شناسه‌های حساس محلی باشند؛ قبل از اشتراک‌گذاری، SSID، BSSID و IP را حذف یا ناشناس‌سازی کنید.
 
 ## تفسیر نتایج
 
-- WPS در capabilities اثبات آسیب‌پذیری WPS نیست.
-- TKIP یعنی پشتیبانی اعلام‌شده؛ نه لزوماً استفاده در اتصال جاری.
 - نبود نشانگر امنیتی به‌تنهایی اثبات شبکه باز نیست.
-- داده‌های اسکن و گزارش اتصال ممکن است شامل شناسه‌های حساس محلی باشند؛ قبل از اشتراک‌گذاری، SSID، BSSID و IP را حذف یا ناشناس‌سازی کنید.
+- وضعیت اتصال به‌تنهایی نوع رمزنگاری را مشخص نمی‌کند.
+- مقادیر `null` یعنی Provider داده را ارائه نکرده است؛ نه اینکه الزاماً مقدار متناظر وجود ندارد.
 
 ## محدوده
 
@@ -90,6 +116,8 @@ python -m pip install -e ".[dev]"
 python -m pytest -q
 python -m compileall -q src
 ```
+
+GitHub Actions تست‌ها را روی Windows و Ubuntu و Python 3.11 تا 3.14 اجرا می‌کند.
 
 ## مجوز
 
