@@ -1,6 +1,9 @@
-"""پروایدر Android/Termux؛ منطق موجود را پشت قرارداد مشترک قرار می‌دهد."""
+"""پروایدر Android/Termux با تکمیل اختیاری شواهد از Native Bridge."""
+
+from dataclasses import replace
 
 from ..connection import _get_termux_connection_info
+from ..native_bridge import read_native_security
 from ..scanner import scan_raw
 from ..models import Network
 
@@ -20,4 +23,15 @@ class TermuxProvider:
         return sorted(unique.values(), key=lambda n: (n.rssi is None, -(n.rssi or -999), n.ssid.casefold()))
 
     def get_connection_info(self, timeout: int = 15):
-        return _get_termux_connection_info(timeout)
+        info = _get_termux_connection_info(timeout)
+        security, status = read_native_security(info.bssid)
+        if security is not None:
+            return replace(
+                info,
+                negotiated_security=security,
+                negotiated_security_status=status,
+                provider="android-termux+android-native",
+            )
+        if status not in {"native_bridge_not_found", "native_bridge_bssid_unavailable"}:
+            return replace(info, negotiated_security_status=status)
+        return info
