@@ -27,3 +27,10 @@ def test_network_normalizes_scan_result():
     assert network.bssid == "aa:bb:cc:dd:ee:ff"
     assert network.channel == 6
     assert network.rssi == -42
+
+
+
+def test_signal_percent_field_preserves_legacy_positional_constructor_order():
+    network = Network("legacy", "00:11:22:33:44:55", 2412, -50, "[WPA2]", 1, None, ["WPA2"])
+    assert network.security == ["WPA2"]
+    assert network.signal_percent is None
