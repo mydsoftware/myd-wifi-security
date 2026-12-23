@@ -8,6 +8,8 @@
 - انتخاب خودکار Provider بر اساس سیستم‌عامل.
 - گسترش مدل ConnectionInfo برای ارائه provider، authentication، cipher، channel و signal percentage.
 - افزودن تست parser خروجی Windows.
+- افزودن فیلد مستقل `signal_percent` تا درصد سیگنال Windows با RSSI برحسب dBm اشتباه نشود.
+- تعریف JSON Schema مشترک برای گزارش‌های اسکن نسخه 1.1 و اتصال نسخه 1.2.
 - گسترش CI به Windows و Ubuntu با Python 3.11 تا 3.14.
 - بازنویسی مستندات نصب و اجرای Windows و Android/Termux.
 
