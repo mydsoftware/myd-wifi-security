@@ -9,7 +9,7 @@ def write_payload(path, **overrides):
         "schema_version": 1,
         "provider": "android-native",
         "security_source": "WifiInfo.getCurrentSecurityType",
-        "captured_at": "2026-12-23T12:00:00Z",
+        "captured_at": datetime.now(timezone.utc).isoformat(),
         "bssid": "aa:bb:cc:dd:ee:ff",
         "security_type": "SAE",
     }
@@ -19,7 +19,8 @@ def write_payload(path, **overrides):
 
 def test_accepts_fresh_exact_bssid_security(tmp_path):
     path = tmp_path / "bridge.json"
-    write_payload(path)
+    captured = "2026-12-23T12:00:00Z"
+    write_payload(path, captured_at=captured)
     now = datetime(2026, 12, 23, 12, 2, tzinfo=timezone.utc)
     assert read_native_security("AA:BB:CC:DD:EE:FF", path, now) == (
         "SAE", "provided_by_android_native_wifiinfo"
@@ -36,7 +37,7 @@ def test_rejects_bssid_mismatch(tmp_path):
 
 def test_rejects_stale_data(tmp_path):
     path = tmp_path / "bridge.json"
-    write_payload(path)
+    write_payload(path, captured_at="2026-12-23T12:00:00Z")
     now = datetime(2026, 12, 23, 13, 0, tzinfo=timezone.utc)
     assert read_native_security("aa:bb:cc:dd:ee:ff", path, now)[1] == "native_bridge_stale"
 
