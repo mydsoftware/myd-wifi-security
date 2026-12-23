@@ -65,6 +65,7 @@ def parse_scan_output(output: str) -> list[Network]:
                 rssi=None,
                 capabilities=capabilities,
                 channel=channel,
+                signal_percent=signal,
             ))
         current_bssid, signal, channel = None, None, None
 
